@@ -185,7 +185,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
     <section class="teach hidden" id="teach" aria-label="Teacher view">
       <div class="in">
         <div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><h2>Teacher view</h2><button type="button" id="closeTeach">Back to chat</button></div>
-        <p class="small">Prototype: activity is saved in this browser only. A classroom version would sync to the teacher's account, and students would be told that it is shared.</p>
+        <p class="small">Demo: activity resets when the page reloads. A classroom version would save it to the teacher's account, and students would be told that it is shared.</p>
         <div class="stats" id="stats"></div>
         <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:20px">Activity</h3><button type="button" id="clearLog">Clear</button></div>
         <div class="log" id="log"></div>
@@ -219,8 +219,9 @@ const stage=()=>$('stage').value;
 
 // ---- storage ----
 let DB={chats:[],log:[],cur:null};
-try{const d=JSON.parse(localStorage.getItem('spark-v2')||'null');if(d&&Array.isArray(d.chats))DB=d}catch(e){}
-const save=()=>{try{localStorage.setItem('spark-v2',JSON.stringify({chats:DB.chats.slice(-30),log:DB.log.slice(-500),cur:DB.cur}))}catch(e){}};
+// Demo: every page load starts fresh. Chats live in memory only, and older saved chats are cleared.
+try{localStorage.removeItem('spark-v2');localStorage.removeItem('spark-stage')}catch(e){}
+const save=()=>{};
 const cur=()=>DB.chats.find(c=>c.id===DB.cur);
 function newChat(){const c={id:Date.now().toString(36),title:'New chat',msgs:[],phase:'ask',tries:0,hint:0,turns:0,me:0,sp:0,slip:'',quizAt:4};DB.chats.push(c);DB.cur=c.id;save();return c}
 function logIt(kind,text,flags=[]){DB.log.push({t:new Date().toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),kind,text,flags});save()}
@@ -434,8 +435,7 @@ function autosize(){const q=$('q');q.style.height='auto';q.style.height=Math.min
 $('q').addEventListener('input',()=>{autosize();validate()});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 $('form').addEventListener('submit',e=>{e.preventDefault();send()});
-try{const s=localStorage.getItem('spark-stage');if(s)$('stage').value=s}catch(e){}
-$('stage').onchange=()=>{try{localStorage.setItem('spark-stage',$('stage').value)}catch(e){}render()};
+$('stage').onchange=()=>render();
 render();
 }
 </script>
